@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem IoT</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+    <h1>IoT System</h1>
+    <p>Status : <b style ="color: red;" id="status">Disconnect</b></p>
+    <p>Humidity : <span id = "lembab">?</span> %</p>
+    <p>Temperature: <span id = "suhu">?</span> °C</p>
+    <h3>Lamp</h3>
+    <image src="image/lamp off" height="120" width="100" id="lamp"></image><br>
+    <image src="image/lamp on" height="120" width="100" id="lamp"></image><br>
+    <button>ON</button>
+    <button>OFF</button>
+</body>
+<script>
+    const clientId = "North" + Math.random().toString(16).substr(2, 8);
+    const host = "wss://northynah.cloud.shiftr.io:443";
+
+    const option = {
+        keepalive: 60,
+        clientId: clientId,
+        username: "northynah",
+        password: "w1EvmRfX6d7W6jIp",
+        protocolId: 'MQTT',
+        protocolVersion: 4,
+        clean: false,
+        reconnectPeriod: 1000,
+        connectTimeout: 3000,   
+    };
+
+    console.log("Connect to Broker");
+    const client = mqtt.connect(host, option);
+
+    client.on("connect", () =>{
+        console.log("Broker Connected, clientid : " + clientId );
+        document.getElementById("status").innerHTML="Connected";
+        document.getElementById("status").style.color="Green";
+    });
+
+    client.subscribe('North/#', { qos: 1 });
+    client.on('message', function (topic, data) {
+        if(topic == "North/suhu"){
+            document.getElementById("suhu").innerHTML = data;
+        }
+        if(topic == "North/kelembapan"){
+            document.getElementById("lembab").innerHTML = data;
+        }
+    });
+
+</script>
+</html>
